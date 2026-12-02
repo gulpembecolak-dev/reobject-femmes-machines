@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RE/OBJECT — Femmes Machines</title>
+<meta name="description" content="66–26. A ring made from the parts of a machine. RE/OBJECT A/W 2027-28 Collection.">
+<link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Instrument Serif"; src: url(fonts/instrument-serif-latin-400-normal.woff2) format("woff2"); font-style: normal; font-display: swap; }
+  @font-face { font-family: "Instrument Serif"; src: url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2"); font-style: italic; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "IBM Plex Sans"; src: url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Big Shoulders Stencil"; src: url(fonts/big-shoulders-stencil-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+
+  /* ===== instelbare waarden ===== */
+  :root {
+    --ivory: #EEEAE1;
+    --ink:   #111111;
+    --light: #EDEDED;
+    --red:   #C8102E;
+    --black: #000000;
+    --roll-speed: 40;                 /* generiek: px per seconde */
+
+    /* het ontwerp is getekend op 1920 × 1080; deze eenheden schalen mee */
+    --ux: calc(100vw / 1920);
+    --uy: calc(100svh / 1080);
+    --u:  min(var(--ux), var(--uy));
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--ivory); }
+  body {
+    background: var(--ivory); color: var(--ink);
+    font-family: "IBM Plex Mono", monospace; font-size: 16px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { display: block; max-width: 100%; }
+  .serif  { font-family: "Instrument Serif", serif; font-weight: 400; }
+  .sten   { font-family: "Big Shoulders Stencil", sans-serif; letter-spacing: .03em; }
+  .sr     { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* ===== vaste header ===== */
+  .hdr {
+    position: fixed; inset: 0 0 auto 0; z-index: 20; height: 80px;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 32px;
+    font-family: "IBM Plex Sans", sans-serif; font-size: 13px; letter-spacing: .12em; text-transform: uppercase;
+    pointer-events: none;
+  }
+  .hdr a { pointer-events: auto; color: inherit; text-decoration: none; }
+  .hdr .wm  { color: var(--wm, var(--light)); transition: color .45s ease; }
+  .hdr .col { color: var(--red); }
+
+  /* ===== index ===== */
+  .idx {
+    position: fixed; right: 32px; top: 50%; translate: 0 -50%; z-index: 20;
+    list-style: none; display: grid; gap: 14px; justify-items: end;
+    font-size: 11px; line-height: 1;
+  }
+  .idx a {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--ix, var(--light)); text-decoration: none; opacity: .35;
+    transition: opacity .3s ease, color .45s ease;
+  }
+  .idx a::before { content: ""; width: 0; height: 1px; background: currentColor; transition: width .3s ease; }
+  .idx a[aria-current="true"] { opacity: 1; }
+  .idx a[aria-current="true"]::before { width: 14px; }
+  .idx a:hover, .idx a:focus-visible { opacity: 1; }
+  .idx { transition: opacity .4s ease, visibility .4s; }
+  html.in-finale .idx { opacity: 0; visibility: hidden; }
+
+  /* ===== secties ===== */
+  /* elk scherm blijft staan; het volgende schuift eroverheen (zoals Bottega Veneta) */
+  .pg { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; background: var(--ivory); }
+  #finale { position: relative; z-index: 2; }
+  .abs { position: absolute; }
+  .cover { width: 100%; height: 100%; object-fit: cover; }
+
+  /* reveal */
+  .rv { opacity: 0; translate: 0 18px; transition: opacity 1.2s ease, translate 1.4s cubic-bezier(.2,.7,.2,1); }
+  .rv.in { opacity: 1; translate: 0 0; }
+
+  /* 01 · opening */
+  #p1 { background: var(--black); }
+
+  /* 02 · hangende ring + armen */
+  #p2 .a { left: calc(96 * var(--ux)); top: calc(96 * var(--uy)); width: calc(920 * var(--ux)); height: calc(776 * var(--uy)); }
+  #p2 .b { left: calc(1112 * var(--ux)); top: 0; right: 0; height: 100%; }
+  #p2 .a img, #p2 .b img { width: 100%; height: 100%; object-fit: cover; }
+  #p2 .cap { top: calc(896 * var(--uy)); display: flex; gap: 14px; }
+  #p2 .cap.l { left: calc(96 * var(--ux)); }
+  #p2 .cap.r { left: calc((96 + 920) * var(--ux)); translate: -100% 0; flex-direction: row-reverse; text-align: right; }
+  .cap::before { content: ""; width: 1px; background: currentColor; opacity: .6; }
+  .cap .nm { font-family: "Instrument Serif", serif; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; line-height: 1.3; }
+  .cap .tt { font-family: "Instrument Serif", serif; font-style: italic; font-size: 18px; line-height: 1.25; }
+
+  /* 03 · geannoteerde ring */
+  #p3 .panel { left: 0; top: 0; bottom: 0; width: calc(640 * var(--ux)); background: var(--black); color: var(--light); }
+  #p3 .lede {
+    left: calc(160 * var(--ux)); top: 30px; width: min(calc(400 * var(--ux)), 400px);
+    font-size: 12px; line-height: 1.35; color: var(--light); opacity: .55;
+  }
+  #p3 h2 { left: calc(160 * var(--ux)); top: calc(127 * var(--uy)); font-size: calc(96 * var(--u)); line-height: 1; color: var(--light); }
+  #p3 .slogan { left: calc(160 * var(--ux)); top: calc(232 * var(--uy)); font-size: calc(24 * var(--u)); line-height: 1.2; color: var(--light); }
+  #p3 .slogan .sten { font-size: 1.3em; }
+  #p3 .ring { left: calc(1196 * var(--ux)); top: calc(143 * var(--uy)); width: calc(604 * var(--u)); aspect-ratio: 604 / 897; }
+  #p3 .ring img { width: 100%; height: 100%; }
+  #p3 .note { left: calc(700 * var(--ux)); width: calc(300 * var(--ux)); min-width: 220px; font-size: 16px; line-height: 1.5; }
+  #p3 .lines { inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  #p3 .lines line { stroke: var(--ink); stroke-width: .75; }
+  #p3 .lines circle { fill: var(--ink); }
+
+  /* 04 · silhouet + hand */
+  #p4 .pair { left: 50%; top: 50%; translate: -50% -50%; display: flex; }
+  #p4 .sq { flex: none; width: calc(864 * var(--u)); aspect-ratio: 1; overflow: hidden; }
+  #p4 .sq img { width: 100%; height: 100%; object-fit: cover; }
+  #p4 .seam {
+    position: absolute; top: 0; bottom: 0; left: calc(864 * var(--u) - 22 * var(--u));
+    writing-mode: vertical-rl; display: flex; justify-content: center;
+    font-size: 10px; letter-spacing: 2px; color: var(--light); opacity: .75; white-space: nowrap; overflow: hidden;
+    padding: 0;
+  }
+  /* 66–26 schuift als een strook naar beneden */
+  #p4 .seam { justify-content: flex-start; }
+  #p4 .seam-track { display: block; animation: seam-down 40s linear infinite; }
+  @keyframes seam-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+  @keyframes seam-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+  /* 05 · handen + spiegel */
+  #p5 .a { left: 0; top: 0; width: 50%; height: 100%; }
+  #p5 .a img { width: 100%; height: 100%; object-fit: cover; }
+  #p5 .b { right: calc(96 * var(--ux)); bottom: calc(96 * var(--uy)); width: calc(614 * var(--u)); aspect-ratio: 614 / 752; }
+  #p5 .b img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* 06 · macro */
+  #p6 { background: var(--black); }
+
+  /* 07 · finale */
+  #finale { background: var(--ivory); }
+  .closing { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 0 calc(160 * var(--ux)); gap: 1em; font-size: clamp(28px, calc(56 * var(--u)), 64px); line-height: 1.15; }
+  .credits { padding: 22vh 0 0; font-size: 16px; line-height: 1.6; }
+  .credits .lead { text-align: center; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 7em; }
+  .tagframe { padding: 4.5em 24px 7em; text-align: center; }
+  .credit { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; margin-bottom: 2.6em; }
+  .credit dt { text-align: right; opacity: .5; }
+  .credit dd + dd { grid-column: 2; }
+  /* rode strook onderaan de finale */
+  .strip {
+    position: relative; background: var(--black); color: var(--ivory);
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    padding: calc(44 * var(--u)) 32px; gap: 24px;
+  }
+  .strip h2 { grid-column: 2; font-size: clamp(32px, calc(64 * var(--u)), 80px); line-height: 1; letter-spacing: .02em; white-space: nowrap; font-weight: 400; }
+  .strip .copy { grid-column: 1; grid-row: 1; font-size: 12px; opacity: .75; }
+  .strip .top {
+    grid-column: 3; grid-row: 1; justify-self: end; padding: 6px 0;
+    font: 13px "IBM Plex Sans", sans-serif; letter-spacing: .12em; text-transform: uppercase;
+    background: none; border: 0; color: inherit; cursor: pointer;
+  }
+  .strip .top:hover, .strip .top:focus-visible { color: var(--red); }
+
+  a:focus-visible, button:focus-visible { outline: 1px solid var(--red); outline-offset: 4px; }
+
+  /* ===== telefoon: elk beeld een eigen scène (zoals Bottega Veneta mobiel) ===== */
+  .mob { display: none; }
+  .ms { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--black); color: var(--light); }
+  .ms > img.cover { position: absolute; inset: 0; }
+  .ms.ivory { background: var(--ivory); color: var(--ink); }
+  .ms .cap { position: absolute; left: 20px; right: 20px; bottom: 28px; display: flex; gap: 12px; }
+  .ms .cap .nm { font-size: 14px; } .ms .cap .tt { font-size: 17px; }
+  #m3a { display: flex; flex-direction: column; justify-content: center; padding: 0 24px; }
+  #m3a .lede { position: absolute; top: 72px; left: 24px; right: 24px; font-size: 12px; line-height: 1.4; opacity: .55; }
+  #m3a h2 { font-size: 88px; line-height: 1; }
+  #m3a .slogan { margin-top: 14px; font-size: 22px; line-height: 1.25; }
+  #m3a .slogan .sten { font-size: 1.3em; }
+  /* telefoon 03b: technische tekening — genummerde punten op de ring, notities eronder */
+  #m3b { display: grid; grid-template-rows: 1fr auto; padding: 72px 24px 32px; }
+  #m3b .fig { position: relative; align-self: center; justify-self: center; height: min(52svh, 120vw); aspect-ratio: 604 / 897; }
+  #m3b .fig img { width: 100%; height: 100%; }
+  #m3b .mk { font-style: normal; position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--ink); }
+  #m3b .mk::after { content: attr(data-n); position: absolute; right: 18px; top: 50%; translate: 0 -50%; font-size: 12px; line-height: 1; }
+  #m3b .mk::before { content: ""; position: absolute; right: 3px; top: 3px; width: 13px; height: 1px; background: var(--ink); }
+  #m3b .figcap { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; opacity: .55; margin-bottom: 14px; }
+  #m3b ol { list-style: none; display: grid; gap: 14px; font-size: 15px; line-height: 1.45; }
+  #m3b li { display: grid; grid-template-columns: 28px 1fr; }
+  #m3b li span { opacity: .55; }
+  #m4a .mseam { position: absolute; top: 64px; bottom: 0; right: 10px; writing-mode: vertical-rl; overflow: hidden; font-size: 10px; letter-spacing: 2px; opacity: .75; white-space: nowrap; }
+  #m5b { display: grid; place-items: center; }
+  #m5b img { width: 78vw; max-height: 74svh; object-fit: cover; aspect-ratio: 614 / 752; }
+
+  /* ===== telefoon en smalle schermen ===== */
+  @media (max-width: 820px), (orientation: portrait) and (max-width: 1100px) {
+    .idx { display: none; }
+    .dsk { display: none !important; }
+    .mob { display: block; }
+    .hdr { height: 56px; padding: 0 20px; font-size: 12px; }
+    .pg { position: relative; height: auto; min-height: 0; overflow: visible; }
+    .abs { position: static; }
+    #p1, #p6 { height: 100svh; }
+    #p1 .abs, #p6 .abs { position: absolute; inset: 0; }
+
+    #p2 { padding: 76px 20px 0; display: grid; gap: 16px; }
+    #p2 .a, #p2 .b { width: auto; height: auto; }
+    #p2 .a img { aspect-ratio: 920 / 776; }
+    #p2 .b { margin: 24px -20px 0; }
+    #p2 .b img { aspect-ratio: 3 / 4; }
+    #p2 .cap.r { translate: none; flex-direction: row; text-align: left; }
+
+    #p3 { display: grid; }
+    #p3 .panel { width: auto; padding: 80px 20px 40px; display: grid; gap: 14px; }
+    #p3 .panel > * { position: static; width: auto; }
+    #p3 h2 { font-size: 72px; }
+    #p3 .slogan { font-size: 22px; }
+    #p3 .ring { width: min(80vw, 420px); margin: 40px auto 8px; }
+    #p3 .notes { padding: 0 20px 48px; display: grid; gap: 18px; }
+    #p3 .note { width: auto; padding-left: 14px; border-left: 1px solid var(--ink); }
+    #p3 .lines { display: none; }
+
+    #p4 { padding: 76px 20px 40px; }
+    #p4 .pair { flex-direction: column; translate: none; }
+    #p4 .sq { width: 100%; }
+    #p4 .seam { position: static; writing-mode: horizontal-tb; padding: 8px 0; background: var(--black); justify-content: flex-start; }
+    #p4 .seam-track { animation-name: seam-right; }
+
+    #p5 { display: grid; }
+    #p5 .a { width: auto; }
+    #p5 .a img { aspect-ratio: 8 / 9; }
+    #p5 .b { width: auto; margin: 40px 20px 56px; }
+
+    .closing { padding: 96px 20px; min-height: 0; }
+    .credits { font-size: 13px; }
+    .credit { column-gap: 16px; }
+    .strip { grid-template-columns: 1fr auto; padding: 28px 20px; row-gap: 18px; }
+    .strip h2 { grid-column: 1 / -1; justify-self: center; }
+    .strip .copy { grid-row: 2; }
+    .strip .top { grid-column: 2; grid-row: 2; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #p4 .seam-track { animation: none; }
+    .rv { opacity: 1; translate: none; transition: none; }
+    .hdr .wm, .idx a { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <a class="wm" href="#p1">RE/OBJECT</a>
+  <span class="col">Femmes Machines</span>
+</header>
+
+<nav aria-label="Pages">
+  <ol class="idx" id="idx"></ol>
+</nav>
+
+<main>
+
+  <!-- 01 · opening -->
+  <section class="pg dsk" id="p1" data-wm="light" data-ix="light" aria-label="Femmes Machines">
+    <h1 class="sr">RE/OBJECT — Femmes Machines. A/W 2027-28 Collection.</h1>
+    <img class="abs cover" src="img/01_ring_licht.jpg" alt="The ring on a concrete ledge, a beam of light from the upper left." width="1920" height="1080" fetchpriority="high">
+  </section>
+
+  <!-- 02 · hangende ring + armen -->
+  <section class="pg dsk" id="p2" data-wm="dark" data-ix="light" aria-label="66–26">
+    <figure class="abs a rv"><img src="img/02_hangende_ring.jpg" alt="A hand holding the ring by its red cable; the gears hang below." width="920" height="776" loading="lazy"></figure>
+    <p class="abs cap l rv"><span><span class="nm">66–26</span><br><span class="tt">“Ring of sintered steel and nylon,<br>held by a red cable,” 2026</span></span></p>
+    <p class="abs cap r rv"><span><span class="nm">Pem Çolak</span><br><span class="tt">Arms, 2026</span></span></p>
+    <figure class="abs b rv"><img src="img/02_armen.jpg" alt="Raised arms, the ring on the little finger of the upper hand." width="808" height="1080" loading="lazy"></figure>
+  </section>
+
+  <!-- 03 · geannoteerde ring -->
+  <section class="pg dsk" id="p3" data-wm="light" data-ix="dark" aria-labelledby="p3t">
+    <div class="abs panel">
+      <p class="abs lede">Femmes machines — what the three thousand women who stopped the FN machines in Herstal in 1966 were called.</p>
+      <h2 class="abs serif" id="p3t">66–26</h2>
+      <p class="abs slogan">à travail égal,<br><span class="sten">SALAIRE ÉGAL.</span></p>
+    </div>
+    <div class="abs ring rv" id="ring"><img src="img/03_ring_vrijstaand.webp" alt="The ring: a red cable loop, an ivory nylon housing with a screw hole, a stack of sintered steel gears." width="604" height="897" loading="lazy"></div>
+    <div class="notes">
+      <p class="abs note" data-at="25.99,9.81" style="top: calc(138 * var(--uy))">Worn on the smallest finger. The form changed; the weight did not.</p>
+      <p class="abs note" data-at="29.47,39.35" style="top: calc(484 * var(--uy))">Screw hole — Article 119, Treaty of Rome, 1957: equal pay, on paper.</p>
+      <p class="abs note" data-at="9.93,70.90" style="top: calc(767 * var(--uy))">Sintered steel — built to turn for someone else.</p>
+    </div>
+    <svg class="abs lines" id="lines" aria-hidden="true"></svg>
+  </section>
+
+  <!-- 04 · silhouet + hand -->
+  <section class="pg dsk" id="p4" data-wm="dark" data-ix="dark" aria-label="Shadow and hand">
+    <div class="abs pair">
+      <figure class="sq rv"><img src="img/04_silhouet.jpg" alt="A woman's profile as a shadow in a circle of light." width="864" height="864" loading="lazy"></figure>
+      <figure class="sq rv"><img src="img/04_hand_ring.jpg" alt="A hand wearing the ring." width="864" height="864" loading="lazy"></figure>
+      <div class="seam" aria-hidden="true"><span class="seam-track">66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;</span></div>
+    </div>
+  </section>
+
+  <!-- 05 · handen + spiegel -->
+  <section class="pg dsk" id="p5" data-wm="light" data-ix="dark" aria-label="Folded hands and mirror">
+    <figure class="abs a rv"><img src="img/05_handen.jpg" alt="Folded hands, the ring on the little finger." width="960" height="1080" loading="lazy"></figure>
+    <figure class="abs b rv"><img src="img/05_spiegel.jpg" alt="A round mirror; in it, a hand with the ring, lit by a narrow beam." width="614" height="752" loading="lazy"></figure>
+  </section>
+
+  <!-- 06 · macro -->
+  <section class="pg dsk" id="p6" data-wm="light" data-ix="light" aria-label="Macro">
+    <img class="abs cover" src="img/06_macro.jpg" alt="Macro of the steel gears; faint figures of women in the metal." width="1920" height="1080" loading="lazy">
+  </section>
+
+  <!-- telefoon: één beeld per scène -->
+  <div class="mob">
+    <section class="ms" id="m1" data-wm="light"><img class="cover" src="img/01_ring_licht.jpg" alt="The ring on a concrete ledge, a beam of light from the upper left." style="object-position: 40% 50%" loading="lazy"></section>
+    <section class="ms" id="m2a" data-wm="light">
+      <img class="cover" src="img/02_hangende_ring.jpg" alt="A hand holding the ring by its red cable." style="object-position: 54% 50%" loading="lazy">
+      <p class="cap"><span><span class="nm">66–26</span><br><span class="tt">“Ring of sintered steel and nylon,<br>held by a red cable,” 2026</span></span></p>
+    </section>
+    <section class="ms" id="m2b" data-wm="light">
+      <img class="cover" src="img/02_armen.jpg" alt="Raised arms, the ring on the little finger." loading="lazy">
+      <p class="cap"><span><span class="nm">Pem Çolak</span><br><span class="tt">Arms, 2026</span></span></p>
+    </section>
+    <section class="ms" id="m3a" data-wm="light">
+      <p class="lede">Femmes machines — what the three thousand women who stopped the FN machines in Herstal in 1966 were called.</p>
+      <h2 class="serif">66–26</h2>
+      <p class="slogan">à travail égal,<br><span class="sten">SALAIRE ÉGAL.</span></p>
+    </section>
+    <section class="ms ivory" id="m3b" data-wm="dark">
+      <div class="fig">
+        <img src="img/03_ring_vrijstaand.webp" alt="The ring: red cable loop, ivory nylon housing with a screw hole, sintered steel gears." loading="lazy">
+        <i class="mk" data-n="01" style="left:26%; top:9.8%"></i>
+        <i class="mk" data-n="02" style="left:29.5%; top:39.4%"></i>
+        <i class="mk" data-n="03" style="left:9.9%; top:70.9%"></i>
+      </div>
+      <div>
+        <p class="figcap">66–26</p>
+        <ol>
+          <li><span>01</span>Worn on the smallest finger. The form changed; the weight did not.</li>
+          <li><span>02</span>Screw hole — Article 119, Treaty of Rome, 1957: equal pay, on paper.</li>
+          <li><span>03</span>Sintered steel — built to turn for someone else.</li>
+        </ol>
+      </div>
+    </section>
+    <section class="ms" id="m4a" data-wm="light">
+      <img class="cover" src="img/04_silhouet.jpg" alt="A woman's profile as a shadow in a circle of light." style="object-position: 38% 50%" loading="lazy">
+      <div class="mseam" aria-hidden="true"><span class="seam-track">66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;66–26&nbsp;&nbsp;&nbsp;</span></div>
+    </section>
+    <section class="ms" id="m4b" data-wm="light"><img class="cover" src="img/04_hand_ring.jpg" alt="A hand wearing the ring." style="object-position: 60% 50%" loading="lazy"></section>
+    <section class="ms" id="m5a" data-wm="light"><img class="cover" src="img/05_handen.jpg" alt="Folded hands, the ring on the little finger." loading="lazy"></section>
+    <section class="ms ivory" id="m5b" data-wm="dark"><img src="img/05_spiegel.jpg" alt="A round mirror; in it, a hand with the ring, lit by a narrow beam." loading="lazy"></section>
+    <section class="ms" id="m6" data-wm="light"><img class="cover" src="img/06_macro.jpg" alt="Macro of the steel gears; faint figures of women in the metal." loading="lazy"></section>
+  </div>
+
+  <!-- 07 · finale -->
+  <section id="finale" data-wm="dark" data-ix="dark" aria-label="Finale">
+    <div class="credits">
+      <p class="lead">RE/OBJECT — A/W 2027-28 Collection</p>
+      <dl class="credit"><dt>Creative Direction</dt><dd>GDM Visual DesignLab</dd><dd>Antwerp, Belgium</dd></dl>
+      <dl class="credit"><dt>Collection Development</dt><dd>RE/OBJECT Studio</dd></dl>
+      <dl class="credit"><dt>Photography &amp; Graphic Design</dt><dd>Pem Çolak</dd></dl>
+      <dl class="credit"><dt>Press &amp; Communications</dt><dd>Marijke De Vuyst</dd><dd>marijke@re-object.studio</dd></dl>
+      <dl class="credit"><dt>Sales &amp; Showroom</dt><dd>Joke Gossé</dd><dd>joke@re-object.studio</dd></dl>
+      <dl class="credit"><dt>International Press</dt><dd>Wim Gombeer</dd><dd>wim@re-object.studio</dd></dl>
+      <dl class="credit"><dt>Distribution</dt><dd>Tim Stoops</dd><dd>Antwerp — Paris — London</dd><dd>tim@re-object.studio</dd></dl>
+      <dl class="credit"><dt>Website</dt><dd>www.re-object.studio</dd></dl>
+      <dl class="credit"><dt>Contact</dt><dd>info@re-object.studio</dd></dl>
+      <dl class="credit"><dt>Social</dt><dd>@re-object.studio</dd></dl>
+    </div>
+    <div class="tagframe" id="tagframe"><p>RE/OBJECT explores the transformation of the familiar into the unexpected.</p></div>
+    <footer class="strip">
+      <h2 class="serif">FEMMES MACHINES</h2>
+      <p class="copy">© 2027 RE/OBJECT Studio.<br>All rights reserved.</p>
+      <button class="top" type="button">↑ Top</button>
+    </footer>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const narrow = () => matchMedia('(max-width: 820px), (orientation: portrait) and (max-width: 1100px)').matches;
+  const css = getComputedStyle(document.documentElement);
+  const C = { light: css.getPropertyValue('--light').trim(), dark: css.getPropertyValue('--ink').trim() };
+  const root = document.documentElement;
+  const sections = [...document.querySelectorAll('main > section')];      // desktop-schermen + finale
+  const mobScenes = [...document.querySelectorAll('.mob > .ms')];
+  const scenes = () => narrow() ? [...mobScenes, document.getElementById('finale')] : sections;
+
+  /* ---- gewone scroll; schermen stapelen via CSS (position: sticky) ---- */
+  const finaleEl = document.getElementById('finale');
+  // natuurlijke positie van elk scherm = som van de hoogtes ervoor (offsetTop klopt niet bij sticky)
+  const stack = () => narrow() ? [...document.querySelectorAll('.mob > .ms'), finaleEl] : sections;   // telefoon: één beeld per scène
+  const tops = () => { let y = 0; return stack().map(s => { const t = y; y += s.offsetHeight; return t; }); };
+
+  /* één scroll = één scherm (01–06); in de finale vrij scrollen */
+  const SNAP_DURATION = 1000;                                   // ms per overgang
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  let busy = false, tween = 0;
+  function animateTo(to, dur = SNAP_DURATION) {
+    cancelAnimationFrame(tween);
+    if (reduce) { window.scrollTo(0, to); return; }
+    const from = window.scrollY, d = to - from, t0 = performance.now();
+    busy = true;
+    const tick = now => {
+      const k = Math.min(1, (now - t0) / dur);
+      window.scrollTo(0, from + d * ease(k));
+      if (k < 1) tween = requestAnimationFrame(tick); else busy = false;
+    };
+    tween = requestAnimationFrame(tick);
+  }
+  const current = y => { const t = tops(); let k = 0; t.forEach((v, i) => { if (Math.abs(v - y) < Math.abs(t[k] - y)) k = i; }); return k; };
+  function targetFor(y, dir) {
+    const t = tops(), n = t.length, f = t[n - 1];               // laatste = begin van de finale
+    if (dir > 0) return y < f - 2 ? t[Math.min(n - 1, current(y) + 1)] : null;
+    return y <= f + 2 ? t[Math.max(0, current(y) - 1)] : null;
+  }
+  const go = el => animateTo(narrow() ? (el === sections[0] ? 0 : el.offsetTop) : tops()[sections.indexOf(el)], 1300);
+
+  // telefoon: één veeg = één scène
+  let ty = 0, tDir = 0, tSnap = false;
+  addEventListener('touchstart', e => { ty = e.touches[0].clientY; tDir = 0; tSnap = false; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!narrow()) return;
+    const dy = ty - e.touches[0].clientY;
+    if (!tDir && Math.abs(dy) > 6) { tDir = Math.sign(dy); tSnap = busy || targetFor(window.scrollY, tDir) != null; }
+    if (tSnap || busy) e.preventDefault();
+  }, { passive: false });
+  addEventListener('touchend', e => {
+    if (!narrow() || !tSnap || busy) return;
+    const dy = ty - e.changedTouches[0].clientY;
+    if (Math.abs(dy) < 30) return;
+    const target = targetFor(window.scrollY, Math.sign(dy));
+    if (target != null) animateTo(target, 850);
+  }, { passive: true });
+
+  // één gebaar = één stap; de naloop van een trackpad wordt genegeerd
+  let lastWheel = 0, consumed = false;
+  addEventListener('wheel', e => {
+    if (e.ctrlKey) return;
+    const now = performance.now(), dir = Math.sign(e.deltaY);
+    if (now - lastWheel > 200) consumed = false;               // nieuw gebaar
+    lastWheel = now;
+    if (!dir) return;
+    const target = targetFor(window.scrollY, dir);
+    if (target == null && !busy) return;                        // finale: gewone scroll
+    e.preventDefault();
+    if (busy || consumed) return;
+    consumed = true;
+    if (target != null) animateTo(target);
+  }, { passive: false });
+  addEventListener('keydown', e => {
+    const down = ['ArrowDown', 'PageDown', ' '].includes(e.key) && !e.shiftKey;
+    const up = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+    if (!down && !up) return;
+    const target = targetFor(window.scrollY, down ? 1 : -1);
+    if (target == null) return;
+    e.preventDefault();
+    if (!busy) animateTo(target);
+  });
+
+  /* ---- index ---- */
+  const idx = document.getElementById('idx');
+  const links = sections.map((s, i) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#' + s.id; a.textContent = String(i + 1).padStart(2, '0');
+    a.setAttribute('aria-label', 'Page ' + (i + 1));
+    a.addEventListener('click', e => { e.preventDefault(); go(s); });
+    li.appendChild(a); idx.appendChild(li); return a;
+  });
+  document.querySelector('.hdr .wm').addEventListener('click', e => { e.preventDefault(); go(sections[0]); });
+
+  /* ---- header en index wisselen van kleur per sectie ---- */
+  const at = y => scenes().filter(s => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; }).pop();   // bovenste laag
+  const last = {};
+  function update() {
+    const f = finaleEl.getBoundingClientRect();
+    root.classList.toggle('in-finale', f.top < innerHeight * 0.5);
+    const top = at(40), mid = at(innerHeight / 2);
+    if (top && top !== last.top) { root.style.setProperty('--wm', C[top.dataset.wm]); last.top = top; }
+    if (mid && mid !== last.mid) {
+      root.style.setProperty('--ix', C[mid.dataset.ix]);
+      links.forEach((a, i) => a.setAttribute('aria-current', sections[i] === mid ? 'true' : 'false'));
+      last.mid = mid;
+    }
+  }
+  addEventListener('scroll', update, { passive: true });
+  update();
+
+  /* ---- beelden komen rustig binnen ---- */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  /* ---- lijnen van notitie naar ring (pagina 03) ---- */
+  const svg = document.getElementById('lines'), ring = document.getElementById('ring'), p3 = document.getElementById('p3');
+  const NS = 'http://www.w3.org/2000/svg';
+  function drawLines() {
+    svg.textContent = '';
+    if (narrow()) return;
+    const base = p3.getBoundingClientRect(), rr = ring.getBoundingClientRect();
+    const dy = parseFloat(getComputedStyle(ring).translate.split(' ')[1]) || 0;   // reveal-verschuiving negeren
+    p3.querySelectorAll('.note').forEach(n => {
+      const [px, py] = n.dataset.at.split(',').map(Number);
+      const nr = n.getBoundingClientRect();
+      const x1 = nr.right - base.left + 16, y1 = nr.top - base.top + 12;
+      const x2 = rr.left - base.left + rr.width * px / 100, y2 = rr.top - base.top - dy + rr.height * py / 100;
+      const l = document.createElementNS(NS, 'line');
+      Object.entries({ x1, y1, x2, y2 }).forEach(([k, v]) => l.setAttribute(k, v));
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', x2); c.setAttribute('cy', y2); c.setAttribute('r', 3);
+      svg.append(l, c);
+    });
+  }
+  const img = ring.querySelector('img');
+  (img.complete ? Promise.resolve() : new Promise(r => img.addEventListener('load', r, { once: true }))).then(drawLines);
+  if (document.fonts) document.fonts.ready.then(drawLines);
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { drawLines(); update(); }, 120); });
+
+  /* ---- finale: generiek rolt vanzelf, stopt bij elke ingreep ---- */
+  const finale = document.getElementById('finale');
+  const speed = parseFloat(css.getPropertyValue('--roll-speed')) || 40;
+  let rolling = false, lastT = 0, pos = 0, rafId = 0;
+  const maxY = () => document.documentElement.scrollHeight - innerHeight;   // generiek stopt onderaan
+  function step(t) {
+    if (!rolling) return;
+    const dt = lastT ? Math.min((t - lastT) / 1000, 0.1) : 0; lastT = t;
+    pos = Math.min(pos + speed * dt, maxY());
+    window.scrollTo(0, pos);
+    if (pos >= maxY() - 1) { stop(); return; }
+    rafId = requestAnimationFrame(step);
+  }
+  function start() {
+    if (busy) { setTimeout(() => { const r = finale.querySelector('.credits .lead').getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) start(); }, 200); return; }
+    if (rolling || reduce) return; rolling = true; lastT = 0; pos = window.scrollY; rafId = requestAnimationFrame(step); }
+  function stop() { rolling = false; cancelAnimationFrame(rafId); }
+  let armed = true;
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && armed) { armed = false; start(); }
+    if (!e.isIntersecting && e.boundingClientRect.top > 0) armed = true;
+  }, { threshold: 0.9 }).observe(finale.querySelector('.credits .lead'));
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => addEventListener(ev, () => { if (rolling) stop(); }, { passive: true }));
+
+  document.querySelector('.strip .top').addEventListener('click', () => { stop(); go(sections[0]); });
+})();
+</script>
+</body>
+</html>
